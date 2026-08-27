@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chill Caffe - Luxury & Cozy Dining</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f7f4ef;
+            --primary-color: #5c4033;
+            --primary-dark: #3b271d;
+            --accent-color: #c59b27;
+            --text-color: #2b221e;
+            --card-bg: #ffffff;
+            --border-color: #e6ded5;
+            --shadow-subtle: 0 10px 30px rgba(92,64,51,0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Prompt', sans-serif; }
+        body { background-color: var(--bg-color); color: var(--text-color); padding-bottom: 120px; }
+
+        /* หน้าแรกต้อนรับ (Landing Page) */
+        #landing-page {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(43,34,30,0.65), rgba(43,34,30,0.65)), url('https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1400&q=80') center/cover;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: white; z-index: 1000;
+            padding: 20px; transition: opacity 0.5s ease;
+        }
+        #landing-page h1 { font-size: 3.5rem; margin-bottom: 10px; font-weight: 600; letter-spacing: 3px; color: var(--accent-color); text-shadow: 2px 4px 10px rgba(0,0,0,0.5); }
+        #landing-page p { font-size: 1.2rem; margin-bottom: 35px; text-shadow: 1px 2px 5px rgba(0,0,0,0.5); font-weight: 300; letter-spacing: 1px; }
+        .enter-btn { 
+            background-color: var(--accent-color); color: var(--primary-dark); border: none; padding: 15px 40px; 
+            font-size: 1.15rem; border-radius: 40px; cursor: pointer; font-weight: 600; 
+            transition: all 0.3s; box-shadow: 0 8px 25px rgba(197,155,39,0.4); 
+        }
+        .enter-btn:hover { background-color: #d4a72d; transform: scale(1.05); }
+
+        .top-container { max-width: 1200px; margin: 0 auto; padding: 25px 20px; }
+        .store-header { text-align: center; margin-bottom: 20px; }
+        .store-header h1 { font-size: 2rem; font-weight: 600; color: var(--primary-dark); letter-spacing: 2px; }
+        .store-header p { font-size: 0.9rem; color: #7a6b63; }
+
+        .search-box { margin-bottom: 25px; }
+        .search-box input { 
+            width: 100%; padding: 15px 22px; border-radius: 35px; 
+            border: 1px solid var(--border-color); outline: none; font-size: 1rem; 
+            background: white; box-shadow: var(--shadow-subtle); transition: all 0.3s;
+        }
+        .search-box input:focus { border-color: var(--accent-color); box-shadow: 0 10px 25px rgba(197,155,39,0.15); }
+
+        .categories { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 30px; scrollbar-width: none; }
+        .categories::-webkit-scrollbar { display: none; }
+        .cat-btn { 
+            background: white; border: 1px solid var(--border-color); padding: 10px 24px; 
+            border-radius: 30px; white-space: nowrap; cursor: pointer; font-size: 0.95rem; 
+            color: var(--primary-color); font-weight: 500; transition: all 0.3s; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+        .cat-btn.active { background-color: var(--primary-dark); color: var(--accent-color); border-color: var(--primary-dark); box-shadow: 0 4px 15px rgba(59,39,29,0.2); }
+
+        .section-title { font-size: 1.3rem; font-weight: 600; color: var(--primary-dark); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 25px; }
+        .menu-card { 
+            background: var(--card-bg); border-radius: 20px; overflow: hidden; 
+            box-shadow: var(--shadow-subtle); border: 1px solid var(--border-color); 
+            display: flex; flex-direction: column; justify-content: space-between; 
+            transition: transform 0.3s, box-shadow 0.3s; position: relative;
+        }
+        .menu-card:hover { transform: translateY(-6px); box-shadow: 0 15px 35px rgba(92,64,51,0.12); }
+        
+        .badge { position: absolute; top: 14px; left: 14px; background: rgba(59,39,29,0.85); color: var(--accent-color); padding: 4px 12px; font-size: 0.75rem; border-radius: 12px; backdrop-filter: blur(4px); font-weight: 500; }
+        
+        .menu-img { width: 100%; height: 170px; object-fit: cover; }
+        .menu-info { padding: 18px; }
+        .menu-info h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; color: var(--text-color); }
+        .menu-desc { font-size: 0.85rem; color: #7a6b63; margin-bottom: 12px; line-height: 1.5; height: 38px; overflow: hidden; }
+        
+        .rating { font-size: 0.85rem; color: var(--accent-color); margin-bottom: 8px; font-weight: 500; }
+        .meta-info { font-size: 0.75rem; color: #9a8b83; display: flex; gap: 12px; margin-bottom: 12px; }
+
+        .menu-footer { display: flex; justify-content: space-between; align-items: center; padding: 0 18px 18px 18px; }
+        .price { font-weight: 600; color: var(--accent-color); font-size: 1.25rem; }
+        .add-btn { 
+            background-color: var(--primary-color); color: white; border: none; 
+            width: 38px; height: 38px; border-radius: 50%; cursor: pointer; 
+            font-size: 1.4rem; display: flex; justify-content: center; align-items: center; 
+            transition: background 0.2s, transform 0.2s; box-shadow: 0 4px 10px rgba(92,64,51,0.2);
+        }
+        .add-btn:hover { background-color: var(--accent-color); color: var(--primary-dark); transform: scale(1.08); }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.06); }
+        }
+        .bounce { animation: bounce 0.4s ease; }
+
+        .floating-cart { 
+            position: fixed; bottom: 85px; left: 50%; transform: translateX(-50%); 
+            width: 90%; max-width: 600px; background-color: var(--primary-dark); color: white; 
+            padding: 16px 28px; border-radius: 40px; display: flex; justify-content: space-between; 
+            align-items: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3); cursor: pointer; z-index: 99; display: none; 
+            border: 1px solid rgba(197,155,39,0.3);
+        }
+        .floating-cart span { font-weight: 500; font-size: 1.1rem; }
+        .floating-cart span:last-child { color: var(--accent-color); font-weight: 600; }
+
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(43,34,30,0.6); z-index: 200; display: none; justify-content: center; align-items: flex-end; backdrop-filter: blur(4px); }
+        .modal-content { background: white; width: 100%; max-width: 600px; max-height: 85vh; border-radius: 28px 28px 0 0; padding: 30px; overflow-y: auto; animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; }
+        .modal-header h3 { color: var(--primary-dark); font-size: 1.25rem; }
+        .close-modal { background: none; border: none; font-size: 1.8rem; cursor: pointer; color: #9a8b83; transition: color 0.2s; }
+        .close-modal:hover { color: var(--text-color); }
+        
+        .cart-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px dashed var(--border-color); padding-bottom: 12px; }
+        .qty-control { display: flex; align-items: center; gap: 10px; }
+        .qty-control button { background: var(--bg-color); border: 1px solid var(--border-color); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; font-weight: bold; color: var(--primary-dark); }
+        
+        .form-section { margin-top: 20px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; color: var(--primary-dark); }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px 16px; border: 1px solid var(--border-color); border-radius: 12px; outline: none; font-size: 0.95rem; background: var(--bg-color); }
+        
+        .checkout-btn { background-color: var(--accent-color); color: var(--primary-dark); border: none; width: 100%; padding: 16px; border-radius: 14px; font-size: 1.1rem; font-weight: 600; margin-top: 20px; cursor: pointer; transition: all 0.2s; box-shadow: 0 6px 20px rgba(197,155,39,0.3); }
+        .checkout-btn:hover { background-color: #b38920; transform: translateY(-2px); }
+
+        .history-card { background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 16px; padding: 18px; margin-bottom: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); }
+        .history-card h4 { color: var(--primary-dark); font-size: 1.05rem; margin-bottom: 6px; }
+        .history-card p { font-size: 0.88rem; color: #665b55; margin-bottom: 4px; }
+
+        .option-group { margin-bottom: 15px; }
+        .option-group label { font-size: 0.85rem; font-weight: 600; color: var(--primary-dark); display: block; margin-bottom: 5px; }
+        .option-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+        .chip { border: 1px solid var(--border-color); background: white; padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; }
+        .chip.active { background: var(--primary-color); color: white; border-color: var(--primary-color); }
+
+        #custom-alert { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(43,34,30,0.6); z-index: 999; justify-content: center; align-items: center; backdrop-filter: blur(4px); }
+        .alert-box { background: white; padding: 30px; border-radius: 24px; width: 90%; max-width: 380px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2); animation: scaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes scaleUp { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .alert-btn { background-color: var(--primary-color); color: white; border: none; width: 100%; padding: 12px; border-radius: 12px; font-size: 1rem; font-weight: 500; cursor: pointer; margin-top: 20px; }
+
+        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: white; border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; padding: 14px 0; z-index: 98; box-shadow: 0 -6px 20px rgba(0,0,0,0.04); }
+        .nav-item { text-align: center; font-size: 0.75rem; color: #9a8b83; cursor: pointer; transition: color 0.2s; }
+        .nav-item div:first-child { font-size: 1.4rem; margin-bottom: 3px; }
+        .nav-item.active, .nav-item:hover { color: var(--primary-color); font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <!-- หน้าแรกต้อนรับ (Landing Page) สุดหรูหรา -->
+    <div id="landing-page">
+        <h1>CHILL CAFFE</h1>
+        <p>Morning Brews & Evening Moods"  ดื่มด่ำบรรยากาศดี ๆ ได้ตลอดทั้งวัน</p>
+        <button class="enter-btn" onclick="enterShop()">✨ เข้าสู่เมนูสั่งอาหาร</button>
+    </div>
+
+    <div class="top-container">
+        <div class="store-header">
+            <h1>CHILL CAFFE</h1>
+            <p>Luxury Blend & Crafted Homemade Cuisine</p>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="search-input" placeholder="✨ ค้นหาเมนูโปรดของคุณ เช่น ลาเต้, สเต็ก, ครัวซองต์, บิงซู..." oninput="filterMenu()">
+        </div>
+
+        <div class="categories">
+            <button class="cat-btn active" onclick="filterCategory('all', this)">ทั้งหมด</button>
+            <button class="cat-btn" onclick="filterCategory('coffee', this)">☕ กาแฟพรีเมียม</button>
+            <button class="cat-btn" onclick="filterCategory('drink', this)">🧋 ชา & สมูทตี้</button>
+            <button class="cat-btn" onclick="filterCategory('food', this)">🍽️ อาหาร & สเต็ก</button>
+            <button class="cat-btn" onclick="filterCategory('bakery', this)">🥐 เบเกอรี่อบสด</button>
+            <button class="cat-btn" onclick="filterCategory('dessert', this)">🍰 ของหวานฟินๆ</button>
+        </div>
+
+        <div class="section-title">✨ เมนูแนะนำประจำร้าน</div>
+        <div class="menu-grid" id="menu-container"></div>
+    </div>
+
+    <!-- แถบตะกร้าลอยด้านล่าง -->
+    <div class="floating-cart" id="floating-cart" onclick="openCartModal()">
+        <span id="cart-count">🛒 0 รายการในตะกร้า</span>
+        <span id="cart-total">0 ฿</span>
+    </div>
+
+    <!-- Modal เลือกตัวเลือกเสริมก่อนใส่ตะกร้า -->
+    <div class="modal" id="option-modal">
+        <div class="modal-content" style="max-width: 420px;">
+            <div class="modal-header">
+                <h3 id="opt-item-name">เลือกตัวเลือกสินค้า</h3>
+                <button class="close-modal" onclick="closeOptionModal()">&times;</button>
+            </div>
+            <div class="option-group">
+                <label>ระดับความหวาน:</label>
+                <div class="option-chips" id="sweetness-chips">
+                    <div class="chip active" onclick="selectOption('sweet', 'หวานปกติ (100%)', this)">หวานปกติ (100%)</div>
+                    <div class="chip" onclick="selectOption('sweet', 'หวานน้อย (50%)', this)">หวานน้อย (50%)</div>
+                    <div class="chip" onclick="selectOption('sweet', 'ไม่หวาน (0%)', this)">ไม่หวาน (0%)</div>
+                </div>
+            </div>
+            <div class="option-group">
+                <label>ท็อปปิ้งเพิ่มเติม:</label>
+                <div class="option-chips" id="topping-chips">
+                    <div class="chip active" onclick="selectOption('topping', 'ไม่มี', this)">ไม่มี</div>
+                    <div class="chip" onclick="selectOption('topping', 'เพิ่มช็อตกาแฟ (+20฿)', this)">เพิ่มช็อต (+20฿)</div>
+                    <div class="chip" onclick="selectOption('topping', 'เพิ่มไข่มุก/เยลลี่ (+15฿)', this)">เพิ่มไข่มุก (+15฿)</div>
+                </div>
+            </div>
+            <button class="checkout-btn" onclick="confirmAddToCartWithOptions()">ยืนยันเพิ่มลงตะกร้า</button>
+        </div>
+    </div>
+
+    <!-- Modal ตะกร้าสินค้า -->
+    <div class="modal" id="cart-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🛒 ตะกร้าสินค้าของคุณ</h3>
+                <button class="close-modal" onclick="closeCartModal()">&times;</button>
+            </div>
+            <div id="cart-items-container"></div>
+            <div style="text-align: right; font-weight: bold; font-size: 1.25rem; margin-top: 15px; color: var(--primary-dark);" id="modal-total">
+                ยอดรวม: 0 ฿
+            </div>
+
+            <div class="form-section">
+                <div class="form-group">
+                    <label>ชื่อ-นามสกุล:</label>
+                    <input type="text" id="cust-name" placeholder="กรอกชื่อของคุณ">
+                </div>
+                <div class="form-group">
+                    <label>เบอร์โทรศัพท์:</label>
+                    <input type="text" id="cust-phone" placeholder="กรอกเบอร์โทร">
+                </div>
+                <div class="form-group">
+                    <label>หมายเลขโต๊ะ:</label>
+                    <input type="text" id="cust-table" placeholder="กดปุ่ม 'เปลี่ยนโต๊ะ' ด้านล่างได้เลย" readonly style="background: #eee; cursor: not-allowed;">
+                </div>
+                <div class="form-group">
+                    <label>โน๊ตเพิ่มเติม:</label>
+                    <textarea id="cust-note" rows="2" placeholder="รายละเอียดเพิ่มเติม"></textarea>
+                </div>
+                <button class="checkout-btn" onclick="confirmOrder()">✨ ยืนยันคำสั่งซื้อ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal เปลี่ยนโต๊ะ -->
+    <div class="modal" id="table-modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3>🪑 เลือกหมายเลขโต๊ะ</h3>
+                <button class="close-modal" onclick="closeTableModal()">&times;</button>
+            </div>
+            <div class="form-section">
+                <div class="form-group">
+                    <label>ระบุหมายเลขโต๊ะของคุณ:</label>
+                    <input type="number" id="input-table-num" min="1" max="99" placeholder="เช่น 1, 2, 3..." style="font-size: 1.4rem; text-align: center; font-weight: 600; color: var(--primary-dark);">
+                </div>
+                <button class="checkout-btn" onclick="saveTableNum()">บันทึกหมายเลขโต๊ะ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal ประวัติคำสั่งซื้อ -->
+    <div class="modal" id="history-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📜 ประวัติการสั่งซื้อ & สถานะ</h3>
+                <button class="close-modal" onclick="closeHistoryModal()">&times;</button>
+            </div>
+            <div id="history-items-container"></div>
+            <button class="alert-btn" onclick="closeHistoryModal()" style="margin-top: 15px;">ปิดหน้าต่าง</button>
+        </div>
+    </div>
+
+    <!-- Custom Alert Popup -->
+    <div id="custom-alert">
+        <div class="alert-box">
+            <div style="font-size: 2.5rem; margin-bottom: 10px;">☕</div>
+            <h3 style="color: var(--primary-dark); margin-bottom: 6px;" id="alert-title">แจ้งเตือน</h3>
+            <p id="alert-message" style="color: #666; font-size: 0.95rem; line-height: 1.5;"></p>
+            <button class="alert-btn" onclick="closeCustomAlert()">ตกลง</button>
+        </div>
+    </div>
+
+    <!-- แถบเมนูด้านล่างสุด -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+            <div>🏠</div>
+            <div>เมนู</div>
+        </div>
+        <div class="nav-item" onclick="openCartModal()">
+            <div>🛒</div>
+            <div>ตะกร้า</div>
+        </div>
+        <div class="nav-item" onclick="openHistoryModal()">
+            <div>📜</div>
+            <div>ประวัติ</div>
+        </div>
+        <div class="nav-item" onclick="openTableModal()">
+            <div>🪑</div>
+            <div>เปลี่ยนโต๊ะ</div>
+        </div>
+    </div>
+
+    <script>
+        // เมนูอาหาร อาหารคาว ของหวาน จัดเต็มกว่า 30+ เมนู
+        const products = [
+            // กาแฟพรีเมียม
+            { id: 1, name: 'ซิกเนเจอร์ ดริป คอฟฟี่', category: 'coffee', price: 85, desc: 'เมล็ดกาแฟคั่วพิเศษ หอมกลิ่นฟรุตตี้และดอกไม้อ่อนๆ', rating: '⭐ 4.9 (142)', time: '4 นาที', people: '956 คน', badge: 'SIGNATURE', img: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=500&q=80' },
+            { id: 2, name: 'เอสเปรสโซ่ คอนปานา', category: 'coffee', price: 65, desc: 'ช็อตเอสเปรสโซ่เข้มข้นท็อปด้วยวิปครีมนุ่มละมุน', rating: '⭐ 4.8 (98)', time: '3 นาที', people: '623 คน', badge: 'HOT', img: 'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=500&q=80' },
+            { id: 3, name: 'พรีเมียม คาปูชิโน่', category: 'coffee', price: 75, desc: 'กาแฟผสมนมฟองนมนุ่ม โรยผงโกโก้พรีเมียม', rating: '⭐ 4.9 (234)', time: '5 นาที', people: '1205 คน', badge: 'RECOMMEND', img: 'https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=500&q=80' },
+            { id: 4, name: 'วานิลลา คาราเมล ลาเต้', category: 'coffee', price: 80, desc: 'หอมกลิ่นวานิลลาและคาราเมลเคี่ยวสด กลมกล่อมลงตัว', rating: '⭐ 4.7 (180)', time: '4 นาที', people: '890 คน', badge: 'BEST', img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=500&q=80' },
+            { id: 5, name: 'โคลด์บริว ฮันนีเลมอน', category: 'coffee', price: 90, desc: 'กาแฟสกัดเย็นผสมน้ำผึ้งและเลมอนแท้ สดชื่นขั้นสุด', rating: '⭐ 5.0 (310)', time: '2 นาที', people: '740 คน', badge: 'NEW', img: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=500&q=80' },
+
+            // ชา & สมูทตี้
+            { id: 6, name: 'มัทฉะพรีเมียม อูจิ', category: 'drink', price: 95, desc: 'ชาเขียวมัทฉะแท้นำเข้าเกรดพิธีการจากเกียวโต', rating: '⭐ 5.0 (250)', time: '4 นาที', people: '1140 คน', badge: 'SIGNATURE', img: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&w=500&q=80' },
+            { id: 7, name: 'ชานมไทยพรีเมียม', category: 'drink', price: 65, desc: 'ชาไทยกลิ่นหอมละมุน ท็อปด้วยฟองนมหนานุ่ม', rating: '⭐ 4.8 (215)', time: '3 นาที', people: '930 คน', badge: '', img: 'https://images.unsplash.com/photo-1576092768241-dec231879fc3?auto=format&fit=crop&w=500&q=80' },
+            { id: 8, name: 'ดาร์กโกโก้ วัลเลย์', category: 'drink', price: 75, desc: 'โกโก้เข้มข้นพิเศษจากเบลเยียม หวานน้อยกลมกล่อม', rating: '⭐ 4.9 (195)', time: '4 นาที', people: '650 คน', badge: 'POPULAR', img: 'https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?auto=format&fit=crop&w=500&q=80' },
+            { id: 9, name: 'สมูทตี้สตอเบอร์รี่โยเกิร์ต', category: 'drink', price: 85, desc: 'สตอเบอร์รี่สดปั่นกับโยเกิร์ตแท้ รสชาติเปรี้ยวหวานสดชื่น', rating: '⭐ 4.7 (120)', time: '5 นาที', people: '410 คน', badge: '', img: 'https://images.unsplash.com/photo-1553530666-ba11a7da3888?auto=format&fit=crop&w=500&q=80' },
+
+            // อาหาร & สเต็ก
+            { id: 10, name: 'สเต็กเนื้อริบอายซอสทรัฟเฟิล', category: 'food', price: 280, desc: 'เนื้อริบอายพรีเมียมย่างความสุกกำลังดี ราดซอสทรัฟเฟิลหอมกรุ่น', rating: '⭐ 5.0 (510)', time: '20 นาที', people: '1420 คน', badge: 'CHEF\'S CHOICE', img: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=500&q=80' },
+            { id: 11, name: 'สปาเก็ตตี้เบคอนเบิร์นไฟไวท์ซอส', category: 'food', price: 145, desc: 'เส้นสปาเก็ตตี้เหนียวนุ่มคลุกเคล้าครีมชีสและเบคอนเบิร์นหอมๆ', rating: '⭐ 4.9 (380)', time: '12 นาที', people: '920 คน', badge: 'RECOMMEND', img: 'https://images.unsplash.com/photo-1612874742237-6526221588e3?auto=format&fit=crop&w=500&q=80' },
+            { id: 12, name: 'ข้าวหน้าเนื้อย่างไข่ดองซอสญี่ปุ่น', category: 'food', price: 159, desc: 'เนื้อสไลด์ย่างพรีเมียมโปะบนข้าวญี่ปุ่นร้อนๆ พร้อมไข่ดองซอส', rating: '⭐ 4.8 (290)', time: '12 นาที', people: '810 คน', badge: 'BEST', img: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=500&q=80' },
+            { id: 13, name: 'สลัดอกไก่ย่างซอสซีซาร์', category: 'food', price: 120, desc: 'อกไก่ย่างนุ่มๆ เสิร์ฟพร้อมผักออร์แกนิกและน้ำสลัดซีซาร์โฮมเมด', rating: '⭐ 4.7 (160)', time: '10 นาที', people: '430 คน', badge: 'HEALTHY', img: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=500&q=80' },
+            { id: 14, name: 'ข้าวหน้าปลาแซลมอนย่างซีอิ๊ว', category: 'food', price: 179, desc: 'แซลมอนชิ้นโตย่างซีอิ๊วญี่ปุ่นสูตรเด็ด หอมหวานกลมกล่อม', rating: '⭐ 4.9 (340)', time: '15 นาที', people: '890 คน', badge: 'RECOMMEND', img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=500&q=80' },
+
+            // เบเกอรี่อบสด
+            { id: 15, name: 'พรีเมียม อัลมอนด์ ครัวซองต์', category: 'bakery', price: 85, desc: 'ครัวซองต์เนยแท้นำเข้า สอดไส้อัลมอนด์ครีม หอมกรุ่นจากเตา', rating: '⭐ 5.0 (420)', time: '5 นาที', people: '1250 คน', badge: 'BEST', img: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=500&q=80' },
+            { id: 16, name: 'ทรัฟเฟิล โฟคาชียา', category: 'bakery', price: 95, desc: 'ขนมปังอิตาเลียนอบสด หอมกลิ่นน้ำมันเห็ดทรัฟเฟิลและโรสแมรี่', rating: '⭐ 4.8 (190)', time: '6 นาที', people: '520 คน', badge: 'NEW', img: 'https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=500&q=80' },
+            { id: 17, name: 'เบอร์รี่ เดนิช พาย', category: 'bakery', price: 75, desc: 'แป้งพายกรอบฟู ท็อปด้วยครีมคัสตาร์ดและเบอร์รี่สดรวม', rating: '⭐ 4.7 (140)', time: '5 นาที', people: '410 คน', badge: '', img: 'https://images.unsplash.com/photo-1621236378699-8597feb4c148?auto=format&fit=crop&w=500&q=80' },
+
+            // ของหวาน (เพิ่มความฟินจุใจ)
+            { id: 18, name: 'เบาส์ก์ ชีสเค้กหน้าไหม้', category: 'dessert', price: 110, desc: 'ชีสเค้กเนื้อเนียนนุ่มละลายในปาก หอมกลิ่นไหม้อ่อนๆ เอกลักษณ์เฉพาะ', rating: '⭐ 5.0 (610)', time: '3 นาที', people: '1580 คน', badge: 'SIGNATURE', img: 'https://images.unsplash.com/photo-1533134242443-d4fd215305ad?auto=format&fit=crop&w=500&q=80' },
+            { id: 19, name: 'พรีเมียม ฮันนีโทสต์ โฮมเมด', category: 'dessert', price: 159, desc: 'ขนมปังหนานุ่มฉ่ำเนยแท้ เสิร์ฟคู่ไอศกรีมวานิลลาและผลไม้สด', rating: '⭐ 4.9 (490)', time: '10 นาที', people: '1100 คน', badge: 'RECOMMEND', img: 'https://images.unsplash.com/photo-1519869325930-281384150729?auto=format&fit=crop&w=500&q=80' },
+            { id: 20, name: 'ทีรามิสุ คลาสสิก อิตาเลียน', category: 'dessert', price: 125, desc: 'เค้กทีรามิสุสูตรต้นตำรับ หอมกลิ่นเอสเปรสโซ่และมาสคาโปนชีส', rating: '⭐ 4.9 (310)', time: '3 นาที', people: '760 คน', badge: 'BEST', img: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?auto=format&fit=crop&w=500&q=80' },
+            { id: 21, name: 'บิงซูรอยัลเมล่อนญี่ปุ่น', category: 'dessert', price: 189, desc: 'เกล็ดหิมะนมสดเนื้อเนียนนุ่ม ท็อปด้วยเมล่อนญี่ปุ่นหวานฉ่ำเต็มคำ', rating: '⭐ 5.0 (720)', time: '10 นาที', people: '1450 คน', badge: 'HIT', img: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=500&q=80' },
+            { id: 22, name: 'ช็อกโกแลตลาวาเค้กกับไอศกรีม', category: 'dessert', price: 135, desc: 'เค้กช็อกโกแลตร้อนๆ ไส้ลาวาเยิ้มทะลัก เสิร์ฟพร้อมไอศกรีมวานิลลาเย็นๆ', rating: '⭐ 4.9 (540)', time: '8 นาที', people: '1200 คน', badge: 'POPULAR', img: 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=500&q=80' }
+        ];
+
+        let cart = [];
+        let currentCategory = 'all';
+        let selectedProductForOption = null;
+        let currentSelectedSweetness = 'หวานปกติ (100%)';
+        let currentSelectedTopping = 'ไม่มี';
+
+        function enterShop() {
+            const landing = document.getElementById('landing-page');
+            landing.style.opacity = '0';
+            setTimeout(() => landing.style.display = 'none', 500);
+        }
+
+        function showCustomAlert(title, message) {
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-message').innerText = message;
+            document.getElementById('custom-alert').style.display = 'flex';
+        }
+
+        function closeCustomAlert() {
+            document.getElementById('custom-alert').style.display = 'none';
+        }
+
+        function renderMenu(items) {
+            const container = document.getElementById('menu-container');
+            if (items.length === 0) {
+                container.innerHTML = '<p style="grid-column: span 3; text-align: center; color: #9a8b83; padding: 40px;">ไม่พบเมนูที่คุณค้นหา</p>';
+                return;
+            }
+            container.innerHTML = items.map(item => `
+                <div class="menu-card">
+                    ${item.badge ? `<div class="badge">${item.badge}</div>` : ''}
+                    <img src="${item.img}" class="menu-img" alt="${item.name}">
+                    <div class="menu-info">
+                        <h3>${item.name}</h3>
+                        <p class="menu-desc">${item.desc}</p>
+                        <div class="rating">${item.rating}</div>
+                        <div class="meta-info">
+                            <span>⏱️ ${item.time}</span>
+                            <span>👤 ${item.people}</span>
+                        </div>
+                    </div>
+                    <div class="menu-footer">
+                        <span class="price">${item.price} ฿</span>
+                        <button class="add-btn" onclick="openOptionModal(${item.id})">+</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterCategory(category, btn) {
+            currentCategory = category;
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            filterMenu();
+        }
+
+        function filterMenu() {
+            const keyword = document.getElementById('search-input').value.toLowerCase();
+            const filtered = products.filter(item => {
+                const matchCategory = currentCategory === 'all' || item.category === currentCategory;
+                const matchKeyword = item.name.toLowerCase().includes(keyword) || item.desc.toLowerCase().includes(keyword);
+                return matchCategory && matchKeyword;
+            });
+            renderMenu(filtered);
+        }
+
+        function openOptionModal(id) {
+            selectedProductForOption = products.find(p => p.id === id);
+            document.getElementById('opt-item-name').innerText = selectedProductForOption.name;
+            currentSelectedSweetness = 'หวานปกติ (100%)';
+            currentSelectedTopping = 'ไม่มี';
+            
+            document.querySelectorAll('#sweetness-chips .chip').forEach((c, idx) => c.classList.toggle('active', idx === 0));
+            document.querySelectorAll('#topping-chips .chip').forEach((c, idx) => c.classList.toggle('active', idx === 0));
+
+            document.getElementById('option-modal').style.display = 'flex';
+        }
+
+        function closeOptionModal() {
+            document.getElementById('option-modal').style.display = 'none';
+        }
+
+        function selectOption(type, value, element) {
+            if (type === 'sweet') {
+                currentSelectedSweetness = value;
+                element.parentNode.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            } else if (type === 'topping') {
+                currentSelectedTopping = value;
+                element.parentNode.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            }
+            element.classList.add('active');
+        }
+
+        function confirmAddToCartWithOptions() {
+            if (!selectedProductForOption) return;
+
+            let finalPrice = selectedProductForOption.price;
+            if (currentSelectedTopping.includes('+20฿')) finalPrice += 20;
+            if (currentSelectedTopping.includes('+15฿')) finalPrice += 15;
+
+            const cartKeyName = `${selectedProductForOption.name} (${currentSelectedSweetness}, ${currentSelectedTopping})`;
+            const found = cart.find(item => item.uniqueKey === cartKeyName);
+
+            if (found) {
+                found.qty += 1;
+            } else {
+                cart.push({
+                    ...selectedProductForOption,
+                    price: finalPrice,
+                    qty: 1,
+                    uniqueKey: cartKeyName,
+                    customDesc: `${currentSelectedSweetness} | ${currentSelectedTopping}`
+                });
+            }
+
+            closeOptionModal();
+            updateCartUI();
+
+            const floatCart = document.getElementById('floating-cart');
+            floatCart.classList.add('bounce');
+            setTimeout(() => floatCart.classList.remove('bounce'), 400);
+        }
+
+        function updateCartUI() {
+            const floatCart = document.getElementById('floating-cart');
+            const cartCount = document.getElementById('cart-count');
+            const cartTotal = document.getElementById('cart-total');
+            const itemsContainer = document.getElementById('cart-items-container');
+            const modalTotal = document.getElementById('modal-total');
+
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+            if (totalItems > 0) {
+                floatCart.style.display = 'flex';
+                cartCount.innerText = `🛒 ${totalItems} รายการในตะกร้า`;
+                cartTotal.innerText = `${totalPrice} ฿`;
+            } else {
+                floatCart.style.display = 'none';
+            }
+
+            if (cart.length === 0) {
+                itemsContainer.innerHTML = '<p style="text-align: center; color: #9a8b83; padding: 20px;">ยังไม่มีสินค้าในตะกร้า</p>';
+                modalTotal.innerText = 'ยอดรวม: 0 ฿';
+                return;
+            }
+
+            itemsContainer.innerHTML = cart.map((item, index) => `
+                <div class="cart-item">
+                    <div>
+                        <strong>${item.name}</strong><br>
+                        <small style="color:#7a6b63;">${item.customDesc}</small><br>
+                        <small style="color:var(--accent-color); font-weight:600;">${item.price} ฿ x ${item.qty} = ${item.price * item.qty} ฿</small>
+                    </div>
+                    <div class="qty-control">
+                        <button onclick="changeQty(${index}, -1)">-</button>
+                        <span>${item.qty}</span>
+                        <button onclick="changeQty(${index}, 1)">+</button>
+                    </div>
+                </div>
+            `).join('');
+            modalTotal.innerText = `ยอดรวม: ${totalPrice} ฿`;
+        }
+
+        function changeQty(index, delta) {
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            updateCartUI();
+        }
+
+        function openCartModal() {
+            if (cart.length === 0) {
+                showCustomAlert('แจ้งเตือน', 'กรุณาเลือกเมนูก่อนครับ!');
+                return;
+            }
+            document.getElementById('cart-modal').style.display = 'flex';
+        }
+
+        function closeCartModal() {
+            document.getElementById('cart-modal').style.display = 'none';
+        }
+
+        function openTableModal() {
+            document.getElementById('table-modal').style.display = 'flex';
+        }
+
+        function closeTableModal() {
+            document.getElementById('table-modal').style.display = 'none';
+        }
+
+        function saveTableNum() {
+            const tableNum = document.getElementById('input-table-num').value;
+            if (!tableNum) {
+                showCustomAlert('แจ้งเตือน', 'กรุณากรอกหมายเลขโต๊ะครับ!');
+                return;
+            }
+            document.getElementById('cust-table').value = 'โต๊ะ ' + tableNum;
+            closeTableModal();
+            showCustomAlert('สำเร็จ', 'เปลี่ยนเป็นโต๊ะ ' + tableNum + ' เรียบร้อยแล้ว!');
+        }
+
+        function openHistoryModal() {
+            const historyContainer = document.getElementById('history-items-container');
+            const savedHistory = JSON.parse(localStorage.getItem('cafe_orders')) || [];
+
+            if (savedHistory.length === 0) {
+                historyContainer.innerHTML = '<p style="text-align: center; color: #9a8b83; padding: 20px;">ยังไม่มีประวัติการสั่งซื้อ</p>';
+            } else {
+                historyContainer.innerHTML = savedHistory.map(order => `
+                    <div class="history-card">
+                        <h4>📅 ${order.date} <span style="float: right; color: var(--accent-color);">⏳ ${order.status}</span></h4>
+                        <p><b>โต๊ะ:</b> ${order.table} | <b>ชื่อ:</b> ${order.name} (${order.phone})</p>
+                        <p><b>รายการ:</b> ${order.itemsSummary}</p>
+                        <p style="color: var(--primary-dark); font-weight: bold; margin-top: 5px;">ยอดรวม: ${order.totalPrice} ฿</p>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('history-modal').style.display = 'flex';
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('history-modal').style.display = 'none';
+        }
+
+        function confirmOrder() {
+            const name = document.getElementById('cust-name').value;
+            const phone = document.getElementById('cust-phone').value;
+            const table = document.getElementById('cust-table').value;
+            const note = document.getElementById('cust-note').value;
+
+            if (!table) {
+                showCustomAlert('แจ้งเตือน', 'กรุณากดปุ่ม "เปลี่ยนโต๊ะ" ด้านล่างเพื่อเลือกหมายเลขโต๊ะก่อนสั่งซื้อครับ!');
+                return;
+            }
+
+            if (!name || !phone) {
+                showCustomAlert('แจ้งเตือน', 'กรุณากรอกชื่อและเบอร์โทรศัพท์ให้ครบถ้วนครับ!');
+                return;
+            }
+
+            let total = 0;
+            let itemsSummaryArray = [];
+
+            cart.forEach(item => {
+                let sum = item.price * item.qty;
+                total += sum;
+                itemsSummaryArray.push(`${item.name} (${item.customDesc}) x${item.qty}`);
+            });
+
+            const newOrder = {
+                date: new Date().toLocaleString('th-TH'),
+                name: name,
+                phone: phone,
+                table: table,
+                itemsSummary: itemsSummaryArray.join(', '),
+                totalPrice: total,
+                status: 'กำลังเตรียมอาหาร 👨‍🍳'
+            };
+
+            let existingHistory = JSON.parse(localStorage.getItem('cafe_orders')) || [];
+            existingHistory.unshift(newOrder);
+            localStorage.setItem('cafe_orders', JSON.stringify(existingHistory));
+
+            cart = [];
+            updateCartUI();
+            closeCartModal();
+
+            showCustomAlert('✨ สั่งซื้อสำเร็จ!', `บันทึกออเดอร์สำหรับคุณ ${name} (${table}) เรียบร้อยแล้ว! ครัวกำลังจัดเตรียมอาหารให้ครับ`);
+        }
+
+        renderMenu(products);
+    </script>
+</body>
+</html>
